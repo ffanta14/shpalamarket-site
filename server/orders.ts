@@ -11,8 +11,7 @@ import { notifyOwner } from "./_core/notification";
  *  1. Telegram — якщо задано змінні середовища TELEGRAM_BOT_TOKEN і TELEGRAM_CHAT_ID;
  *  2. сповіщення власнику проєкту на платформі Manus — якщо проєкт там розміщено;
  *  3. таблиця orders у базі даних (резервна копія) — якщо є DATABASE_URL.
- * Якщо не спрацював жоден канал сповіщень, сайт запропонує клієнту надіслати
- * замовлення у Viber / зателефонувати.
+ * Кожна заявка також записується в журнал сервера (на Render: розділ Logs).
  */
 
 export const orderInputSchema = z.object({
@@ -116,12 +115,9 @@ export async function createOrder(input: OrderInput, clientKey: string) {
     notified: telegram || platform ? 1 : 0,
   });
 
-  if (!telegram && !platform) {
-    throw new TRPCError({
-      code: "INTERNAL_SERVER_ERROR",
-      message: "Замовлення не вдалося передати менеджеру",
-    });
-  }
+  console.log(
+    `[Orders] ${title}${telegram || platform ? "" : " (Telegram не налаштовано — заявка лише в журналі)"}\n${text}`,
+  );
 
   return { ok: true as const, code };
 }
